@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research Hub — 50 AI Research Agents</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --gold: #e3b341;
+    --cyan: #39c5cf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', -apple-system, sans-serif; line-height: 1.6; }
+  .hero { text-align: center; padding: 60px 20px 40px; border-bottom: 1px solid var(--border); }
+  .hero h1 { font-size: 2.4em; margin-bottom: 10px; background: linear-gradient(135deg, var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { color: var(--muted); font-size: 1.1em; max-width: 700px; margin: 0 auto; }
+  .hero .badge { display: inline-block; background: var(--accent); color: #000; padding: 4px 14px; border-radius: 20px; font-size: 0.8em; font-weight: 700; margin: 15px 0; }
+  .stats { display: flex; justify-content: center; gap: 40px; margin-top: 30px; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat .num { font-size: 2em; font-weight: 700; color: var(--accent); }
+  .stat .label { color: var(--muted); font-size: 0.85em; }
+  .container { max-width: 1400px; margin: 0 auto; padding: 30px 20px; }
+  .toc { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 25px; margin-bottom: 30px; }
+  .toc h2 { margin-bottom: 15px; font-size: 1.2em; color: var(--accent); }
+  .toc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .toc a { color: var(--muted); text-decoration: none; font-size: 0.88em; padding: 5px 10px; border-radius: 6px; border: 1px solid transparent; transition: all 0.2s; display: block; }
+  .toc a:hover { color: var(--accent); border-color: var(--border); background: rgba(88,166,255,0.08); }
+  .category { margin-bottom: 50px; }
+  .cat-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .cat-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; }
+  .cat-title { font-size: 1.3em; font-weight: 700; }
+  .cat-count { color: var(--muted); font-size: 0.85em; font-weight: 400; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; transition: border-color 0.2s, transform 0.2s; position: relative; overflow: hidden; }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .card.blue::before { background: var(--accent); }
+  .card.green::before { background: var(--green); }
+  .card.orange::before { background: var(--orange); }
+  .card.purple::before { background: var(--purple); }
+  .card.red::before { background: var(--red); }
+  .card.gold::before { background: var(--gold); }
+  .card.cyan::before { background: var(--cyan); }
+  .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .card-num { background: rgba(88,166,255,0.15); color: var(--accent); font-size: 0.75em; font-weight: 700; padding: 2px 10px; border-radius: 20px; }
+  .card-name { font-size: 1em; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .card-desc { color: var(--muted); font-size: 0.85em; margin-bottom: 12px; line-height: 1.5; }
+  .card-cmd { background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-family: 'Courier New', monospace; font-size: 0.78em; color: var(--green); word-break: break-all; margin-bottom: 12px; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag { background: rgba(88,166,255,0.1); color: var(--accent); font-size: 0.72em; padding: 2px 8px; border-radius: 4px; }
+  .tag.green { background: rgba(63,185,80,0.1); color: var(--green); }
+  .tag.orange { background: rgba(210,153,34,0.1); color: var(--orange); }
+  .tag.purple { background: rgba(188,140,255,0.1); color: var(--purple); }
+  .tag.red { background: rgba(248,81,73,0.1); color: var(--red); }
+  .tag.gold { background: rgba(227,179,65,0.1); color: var(--gold); }
+  .tag.cyan { background: rgba(57,197,207,0.1); color: var(--cyan); }
+  .capabilities { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-bottom: 40px; }
+  .capabilities h2 { color: var(--accent); margin-bottom: 20px; font-size: 1.4em; }
+  .cap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+  .cap-item { background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 15px; }
+  .cap-item h3 { font-size: 0.95em; margin-bottom: 6px; color: var(--text); }
+  .cap-item p { color: var(--muted); font-size: 0.82em; }
+  .footer { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 0.85em; border-top: 1px solid var(--border); margin-top: 60px; }
+  .footer a { color: var(--accent); text-decoration: none; }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .hero h1 { font-size: 1.7em; } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Research Hub</h1>
+  <p>50 specialized AI research agents — web scraping, academic research, competitive intelligence, market data, grant discovery, SEO automation, and more</p>
+  <div class="badge">50 Research Agents</div>
+  <div class="stats">
+    <div class="stat"><div class="num">50</div><div class="label">Specialized Agents</div></div>
+    <div class="stat"><div class="num">7</div><div class="label">Capability Categories</div></div>
+    <div class="stat"><div class="num">6</div><div class="label">Core Skills</div></div>
+    <div class="stat"><div class="num">∞</div><div class="label">Research Depth</div></div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- CAPABILITIES OVERVIEW -->
+<div class="capabilities">
+  <h2>Core Research Capabilities</h2>
+  <div class="cap-grid">
+    <div class="cap-item">
+      <h3>Web Research & Scraping</h3>
+      <p>Crawl, scrape, extract — from static HTML to JS-rendered sites via Playwright. GitHub API, Google Sheets CSV, government portals.</p>
+    </div>
+    <div class="cap-item">
+      <h3>Academic Research</h3>
+      <p>arXiv paper search, Semantic Scholar citation graphs, BibTeX generation, author tracking, related paper discovery.</p>
+    </div>
+    <div class="cap-item">
+      <h3>Blog & Feed Monitoring</h3>
+      <p>Track RSS/Atom feeds, detect new articles, monitor competitor blogs, industry news, and alert on keywords.</p>
+    </div>
+    <div class="cap-item">
+      <h3>Knowledge Base (LLM Wiki)</h3>
+      <p>Build compounding knowledge bases as interlinked markdown. Karpathy pattern — ingest, cross-reference, query, lint.</p>
+    </div>
+    <div class="cap-item">
+      <h3>Prediction Markets</h3>
+      <p>Query Polymarket for real-time event probabilities, orderbooks, price history, and market sentiment.</p>
+    </div>
+    <div class="cap-item">
+      <h3>Government Grants & Bids</h3>
+      <p>Continuous monitoring of federal, provincial/state, and municipal procurement. Canada + USA. Delivered every 30 min.</p>
+    </div>
+    <div class="cap-item">
+      <h3>SEO Automation</h3>
+      <p>Full SEO engine: technical audit, rank tracking, backlink monitoring, directory submissions, Web 2.0 publishing, outreach.</p>
+    </div>
+    <div class="cap-item">
+      <h3>Competitive Intelligence</h3>
+      <p>GitHub repo stats, company research, product comparison, market sizing, industry trend analysis.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<div class="toc">
+  <h2>Quick Navigation</h2>
+  <div class="toc-grid">
+    <a href="#competitive">1. Competitive Intelligence (1–8)</a>
+    <a href="#academic">2. Academic Research (9–16)</a>
+    <a href="#market">3. Market & Financial (17–23)</a>
+    <a href="#grants">4. Grants & Government (24–29)</a>
+    <a href="#seo">5. SEO & Content (30–38)</a>
+    <a href="#leads">6. Lead Generation (39–44)</a>
+    <a href="#specialized">7. Specialized Research (45–50)</a>
+  </div>
+</div>
+
+<!-- CATEGORY 1: COMPETITIVE INTELLIGENCE -->
+<div class="category" id="competitive">
+  <div class="cat-header">
+    <div class="cat-icon" style="background:rgba(88,166,255,0.15);">🔍</div>
+    <div><div class="cat-title">Competitive Intelligence <span class="cat-count">— 8 agents</span></div></div>
+  </div>
+  <div class="grid">
+
+    <div class="card blue">
+      <div class="card-top"><span class="card-num">Agent 01</span></div>
+      <div class="card-name">GitHub Repo Intelligence</div>
+      <div class="card-desc">Compare multiple GitHub repos by stars, forks, language, last push date, and description. Extract structured data via GitHub API.</div>
+      <div class="card-cmd">curl -s "https://api.github.com/repos/owner/repo" | jq '[.stargazers_count, .forks_count, .language, .pushed_at[:10]]'</div>
+      <div class="card-tags"><span class="tag">GitHub API</span><span class="tag">Competitive</span><span class="tag">Open Source</span></div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-top"><span class="card-num">Agent 02</span></div>
+      <div class="card-name">Website Technology Fingerprint</div>
+      <div class="card-desc">Detect what powers a website — CMS (WordPress, Shopify, Webflow), frameworks (Next.js, React, Vue), hosting (Vercel, Cloudflare, AWS), analytics, and email infrastructure via MX records.</div>
+      <div class="card-cmd">curl -sL --compressed URL | grep -oE 'meta|name="generator"|__NEXT_DATA__|wp-content' ; dig +short MX domain.com</div>
+      <div class="card-tags"><span class="tag">Fingerprint</span><span class="tag">CMS Detection</span><span class="tag">MX Records</span></div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-top"><span class="card-num">Agent 03</span></div>
+      <div class="card-name">Brand Website Visual Audit</div>
+      <div class="card-desc">Screenshot + analyze competitor brand websites. Extract color palettes, layout patterns, CTA styles, pricing page layouts, and feature comparison tables.</div>
+      <div class="card-cmd">Playwright: page.goto() → page.screenshot() → vision_analyze() for brand comparison</div>
+      <div class="card-tags"><span class="tag">Visual Audit</span><span class="tag">Brand Research</span><span class="tag">UX</span></div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-top"><span class="card-num">Agent 04</span></div>
+      <div class="card-name">Email Infrastructure Discovery</div>
+      <div class="card-desc">Find valid business emails via MX record analysis, HTTP probe of common patterns (info@, hello@, contact@), and website grep. BC Corporate Registry lookup for Canadian businesses.</div>
+      <div class="card-cmd">dig +short MX domain.com ; curl -s --max-time 5 -o /dev/null -w "%{http_code}" https://info@domain.com</div>
+      <div class="card-tags"><span class="tag">Email Discovery</span><span class="tag">MX Records</span><span class="tag">B2B</span></div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-top"><span class="card-num">Agent 05</span></div>
+      <div class="card-name">Google Sheets Public Data Extraction</div>
+      <div class="card-desc">Export any public Google Sheet as CSV. Parse spreadsheet data for market research, pricing tables, competitor comparisons, and contact lists.</div>
+      <div class="card-cmd">curl -sL "https://docs.google.com/spreadsheets/d/SHEET_ID/export?format=csv&gid=GID" -o data.csv</div>
+      <div class="card-tags"><span class="tag">Google Sheets</span><span class="tag">CSV</span><span class="tag">Public Data</span></div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-top"><span class="card-num">Agent 06</span></div>
+      <div class="card-name">YellowPages Canada Business Discovery</div>
+      <div class="card-desc">Extract Canadian business listings — name, address, phone, website URL — from YellowPages.ca when search engines are blocked. Full JSON-LD structured data.</div>
+      <div class="card-cmd">curl -sL -A "Mozilla/5.0" "https://www.yellowpages.ca/search/si/1/keyword+city+province"</div>
+      <div class="card-tags"><span class="tag">Canada</span><span class="tag">Business Data</span><span class="tag">YellowPages</span></div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-top"><span class="card-num">Agent 07</span></div>
+      <div class="card-name">Person & Company Lookup</div>
+      <div class="card-desc">Find personal/company details via Bing, Yahoo, Google Cache, Wayback Machine, and personal domain guessing. Zero paid tools required.</div>
+      <div class="card-cmd">Bing → Yahoo → Google Cache → Wayback → personal domain guess → company archive page</div>
+      <div class="card-tags"><span class="tag">People Search</span><span class="tag">OSINT</span><span class="tag">Free Methods</span></div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-top"><span class="card-num">Agent 08</span></div>
+      <div class="card-name">IDC Event Intelligence Monitor</div>
+      <div class="card-desc">Track IDC CIO Summit events across MEA/Asia. Extract modified timestamps from JSON-LD to detect registration blasts, agenda updates, and campaign timing signals.</div>
+      <div class="card-cmd">curl -sL --max-time 15 EVENT_URL -H "User-Agent: Mozilla/5.0" | grep -oP '"dateModified":"[^"]*"'</div>
+      <div class="card-tags"><span class="tag">IDC Events</span><span class="tag">Event Intelligence</span><span class="tag">Registration Tracking</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CATEGORY 2: ACADEMIC RESEARCH -->
+<div class="category" id="academic">
+  <div class="cat-header">
+    <div class="cat-icon" style="background:rgba(63,185,80,0.15);">📚</div>
+    <div><div class="cat-title">Academic Research <span class="cat-count">— 8 agents</span></div></div>
+  </div>
+  <div class="grid">
+
+    <div class="card green">
+      <div class="card-top"><span class="card-num">Agent 09</span></div>
+      <div class="card-name">arXiv Paper Search</div>
+      <div class="card-desc">Search academic papers by keyword, author, category, or arXiv ID. Parse Atom XML into clean readable format. Supports Boolean operators and sorting.</div>
+      <div class="card-cmd">curl "https://export.arxiv.org/api/query?search_query=all:KEYWORD&max_results=5&sortBy=submittedDate"</div>
+      <div class="card-tags"><span class="tag green">arXiv</span><span class="tag">Academic</span><span class="tag">Papers</span></div>
+    </div>
+
+    <div class="card green">
+      <div class="card-top"><span class="card-num">Agent 10</span></div>
+      <div class="card-name">Semantic Scholar Citation Graph</div>
+      <div class="card-desc">Get citation counts, influential citations, references, related papers, and author profiles from Semantic Scholar. Free API, no key required.</div>
+      <div class="card-cmd">curl -s "https://api.semanticscholar.org/graph/v1/paper/arXiv:ID?fields=citationCount,influentialCitationCount,year,abstract"</div>
+      <div class="card-tags"><span class="tag green">Semantic Scholar</span><span class="tag">Citations</span><span class="tag">Author Profiles</span></div>
+    </div>
+
+    <div class="card green">
+      <div class="card-top"><span class="card-num">Agent 11</span></div>
+      <div class="card-name">BibTeX Generator</div>
+      <div class="card-desc">Convert any arXiv paper to BibTeX citation format with correct authors, year, eprint ID, archive prefix, and primary classification.</div>
+      <div class="card-cmd">curl -s "https://export.arxiv.org/api/query?id_list=ID" | python3 (BibTeX conversion script)</div>
+      <div class="card-tags"><span class="tag green">BibTeX</span><span class="tag">Citations</span><span class="tag">LaTeX</span></div>
+    </div>
+
+    <div class="card green">
+      <div class="card-top"><span class="card-num">Agent 12</span></div>
+      <div class="card-name">Paper Recommendations Engine</div>
+      <div class="card-desc">Get personalized paper recommendations based on a seed paper. Uses Semantic Scholar's recommendation API to discover related work.</div>
+      <div class="card-cmd">curl -s -X POST "https://api.semanticscholar.org/recommendations/v1/papers/" -d '{"positivePaperIds": ["arXiv:ID"]}'</div>
+      <div class="card-tags"><span class="tag green">Recommendations</span><span class="tag">Related Papers</span><span class="tag">Discovery</span></div>
+    </div>
+
+    <div class="card green">
+      <div class="card-top"><span class="card-num">Agent 13</span></div>
+      <div class="card-name">Author Tracking & Profile Build</div>
+      <div class="card-desc">Track researcher output over time. Get h-index, citation count, paper count, and all publications for a given author name.</div>
+      <div class="card-cmd">curl -s "https://api.semanticscholar.org/graph/v1/author/search?query=NAME&fields=name,hIndex,citationCount,paperCount"</div>
+      <div class="card-tags"><span class="tag green">Author Tracking</span><span class="tag">h-index</span><span class="tag">Profile</span></div>
+    </div>
+
+    <div class="card green">
+      <div class="card-top"><span class="card-num">Agent 14</span></div>
+      <div class="card-name">Research Trend Analysis</div>
+      <div class="card-desc">Analyze field trends by comparing publication counts across categories over time. Identify emerging research areas, declining topics, and saturation signals.</div>
+      <div class="card-cmd">arXiv API: cat:cs.AI, cs.LG, cs.CL by date → compare volume + citation velocity</div>
+      <div class="card-tags"><span class="tag green">Trends</span><span class="tag">Field Analysis</span><span class="tag">Volume</span></div>
+    </div>
+
+    <div class="card green">
+      <div class="card-top"><span class="card-num">Agent 15</span></div>
+      <div class="card-name">Full Paper Content Extractor</div>
+      <div class="card-desc">Extract full paper content from arXiv PDFs or abstract pages. Read abstracts, introduction, and key sections. Combine with OCR for scanned papers.</div>
+      <div class="card-cmd">web_extract(urls=["https://arxiv.org/abs/ID"]) → web_extract(urls=["https://arxiv.org/pdf/ID"])</div>
+      <div class="card-tags"><span class="tag green">Full Text</span><span class="tag">PDF</span><span class="tag">Extraction</span></div>
+    </div>
+
+    <div class="card green">
+      <div class="card-top"><span class="card-num">Agent 16</span></div>
+      <div class="card-name">Multi-Paper Literature Review</div>
+      <div class="card-desc">Synthesize findings across 10–20 papers on a topic. Extract methodology, datasets, key results, and contradictions. Generate structured literature review.</div>
+      <div class="card-cmd">arXiv batch search → Semantic Scholar refs/citations → cross-reference claims → synthesis</div>
+      <div class="card-tags"><span class="tag green">Literature Review</span><span class="tag">Synthesis</span><span class="tag">Cross-Reference</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CATEGORY 3: MARKET & FINANCIAL RESEARCH -->
+<div class="category" id="market">
+  <div class="cat-header">
+    <div class="cat-icon" style="background:rgba(227,179,65,0.15);">📈</div>
+    <div><div class="cat-title">Market & Financial Research <span class="cat-count">— 7 agents</span></div></div>
+  </div>
+  <div class="grid">
+
+    <div class="card gold">
+      <div class="card-top"><span class="card-num">Agent 17</span></div>
+      <div class="card-name">Polymarket Probability Tracker</div>
+      <div class="card-desc">Query real-time prediction market odds from Polymarket. Get event probabilities, volume, orderbook depth, and price history for any market question.</div>
+      <div class="card-cmd">curl -s "https://gamma-api.polymarket.com/markets?search=QUERY" | jq '.markets[] | {question, outcomePrices, volume}'</div>
+      <div class="card-tags"><span class="tag gold">Polymarket</span><span class="tag">Prediction Markets</span><span class="tag">Probabilities</span></div>
+    </div>
+
+    <div class="card gold">
+      <div class="card-top"><span class="card-num">Agent 18</span></div>
+      <div class="card-name">Orderbook & Depth Analysis</div>
+      <div class="card-desc">Analyze Polymarket CLOB orderbook for bid/ask depth, spread, and liquidity. Identify whale activity and order wall patterns.</div>
+      <div class="card-cmd">curl -s "https://clob.polymarket.com/book?market=MARKET_ID" | jq '.bids, .asks'</div>
+      <div class="card-tags"><span class="tag gold">Orderbook</span><span class="tag">Liquidity</span><span class="tag">Market Depth</span></div>
+    </div>
+
+    <div class="card gold">
+      <div class="card-top"><span class="card-num">Agent 19</span></div>
+      <div class="card-name">Prediction Market History Tracker</div>
+      <div class="card-desc">Track price history of any Polymarket market over time. Visualize how consensus probability has shifted leading up to an event.</div>
+      <div class="card-cmd">curl -s "https://data-api.polymarket.com/history?market=MARKET_ID&interval=1d" | jq '.history[]'</div>
+      <div class="card-tags"><span class="tag gold">Price History</span><span class="tag">Time Series</span><span class="tag">Consensus</span></div>
+    </div>
+
+    <div class="card gold">
+      <div class="card-top"><span class="card-num">Agent 20</span></div>
+      <div class="card-name">Company Financial Intelligence</div>
+      <div class="card-desc">Research company financials, market position, and competitive landscape via MarketsScreener, public filings, and news sources.</div>
+      <div class="card-cmd">curl -sL --compressed "https://www.marketsscreener.com/companies/" | grep -oE 'revenue|earnings|market cap'</div>
+      <div class="card-tags"><span class="tag gold">Company Research</span><span class="tag">Financial</span><span class="tag">Market Position</span></div>
+    </div>
+
+    <div class="card gold">
+      <div class="card-top"><span class="card-num">Agent 21</span></div>
+      <div class="card-name">Google News RSS Market Monitor</div>
+      <div class="card-desc">Track industry news via Google News RSS feeds. Parse for company mentions, product launches, funding rounds, and competitive moves — without search engine blocking.</div>
+      <div class="card-cmd">curl -sL "https://news.google.com/rss/search?q=COMPANY+indusrty+2026&hl=en-CA&gl=CA&ceid=CA:en"</div>
+      <div class="card-tags"><span class="tag gold">News Monitor</span><span class="tag">RSS</span><span class="tag">Industry Tracking</span></div>
+    </div>
+
+    <div class="card gold">
+      <div class="card-top"><span class="card-num">Agent 22</span></div>
+      <div class="card-name">Product & Pricing Intelligence</div>
+      <div class="card-desc">Extract competitor pricing pages, feature comparison tables, and product packaging from public websites. Build pricing matrix across competitors.</div>
+      <div class="card-cmd">Playwright + page.content() → extract tables, pricing tiers, feature lists → structured CSV</div>
+      <div class="card-tags"><span class="tag gold">Pricing</span><span class="tag">Product Intelligence</span><span class="tag">Comparison</span></div>
+    </div>
+
+    <div class="card gold">
+      <div class="card-top"><span class="card-num">Agent 23</span></div>
+      <div class="card-name">Startup Ecosystem Mapper</div>
+      <div class="card-desc">Map startup landscapes — find funded companies in a space, track new entrants, analyze investor portfolios, and identify acquisition targets.</div>
+      <div class="card-cmd">Crunchbase (public) + PitchBook + GitHub → funded companies, founding dates, team size, sector tags</div>
+      <div class="card-tags"><span class="tag gold">Startups</span><span class="tag">Venture Capital</span><span class="tag">Ecosystem</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CATEGORY 4: GRANTS & GOVERNMENT -->
+<div class="category" id="grants">
+  <div class="cat-header">
+    <div class="cat-icon" style="background:rgba(188,140,255,0.15);">🏛️</div>
+    <div><div class="cat-title">Grants & Government Research <span class="cat-count">— 6 agents</span></div></div>
+  </div>
+  <div class="grid">
+
+    <div class="card purple">
+      <div class="card-top"><span class="card-num">Agent 24</span></div>
+      <div class="card-name">Canada Federal Grant Monitor</div>
+      <div class="card-desc">Track Canadian federal grants — NRC-IRAP, ISED, Innovation Canada, and programs across 20+ departments. 30-min cron delivery to WhatsApp.</div>
+      <div class="card-cmd">Google News RSS: "Canada drone grant funding 2026" OR "NRC-IRAP 2026" OR "ISED innovation funding"</div>
+      <div class="card-tags"><span class="tag purple">Canada</span><span class="tag">Federal Grants</span><span class="tag">NRC-IRAP</span></div>
+    </div>
+
+    <div class="card purple">
+      <div class="card-top"><span class="card-num">Agent 25</span></div>
+      <div class="card-name">BC Provincial Grant Tracker</div>
+      <div class="card-desc">Monitor InnovateBC, BC Tech Fund, CleanBC, and provincial programs. Extract eligibility criteria, max funding amounts, and application deadlines.</div>
+      <div class="card-cmd">Google News RSS: "InnovateBC grant 2026" OR "BC provincial funding technology 2026"</div>
+      <div class="card-tags"><span class="tag purple">BC</span><span class="tag">Provincial</span><span class="tag">InnovateBC</span></div>
+    </div>
+
+    <div class="card purple">
+      <div class="card-top"><span class="card-num">Agent 26</span></div>
+      <div class="card-name">US Federal Grant & SBIR Research</div>
+      <div class="card-desc">Track grants.gov opportunities, SBIR/STTR Phase I/II awards, and federal procurement notices (SAM.gov). Filter by NAICS codes and set-asides.</div>
+      <div class="card-cmd">curl -sL "https://grants.gov/grants" | grep oppId → individual oppId page extraction</div>
+      <div class="card-tags"><span class="tag purple">USA</span><span class="tag">SBIR</span><span class="tag">Federal Grants</span></div>
+    </div>
+
+    <div class="card purple">
+      <div class="card-top"><span class="card-num">Agent 27</span></div>
+      <div class="card-name">Government Tender & RFP Monitor</div>
+      <div class="card-desc">Track municipal, provincial, and federal tenders. MERX, BC Bid, Buy from a Friend, and government portals. Extract scoring criteria and deadlines.</div>
+      <div class="card-cmd">curl + Playwright: government procurement portals → extract RFP/tender details, closing dates, requirements</div>
+      <div class="card-tags"><span class="tag purple">RFP</span><span class="tag">Tenders</span><span class="tag">Procurement</span></div>
+    </div>
+
+    <div class="card purple">
+      <div class="card-top"><span class="card-num">Agent 28</span></div>
+      <div class="card-name">Grant Eligibility Matcher</div>
+      <div class="card-desc">Given a company profile (sector, size, NAICS codes, past performance), match against active grants and score fit. Generate application strategy.</div>
+      <div class="card-cmd">Company profile → NAICS codes → cross-reference grant program eligibility matrix → scored match list</div>
+      <div class="card-tags"><span class="tag purple">Eligibility</span><span class="tag">NAICS</span><span class="tag">Scoring</span></div>
+    </div>
+
+    <div class="card purple">
+      <div class="card-top"><span class="card-num">Agent 29</span></div>
+      <div class="card-name">Drone/Aerospace Funding Tracker</div>
+      <div class="card-desc">Specialized tracking for drone, aerospace, and advanced manufacturing funding. Monitors National Drone Innovation Hub, DND Defence Innovation, and NRC programs.</div>
+      <div class="card-cmd">Google News RSS: "Canada drone aerospace funding 2026" + NRC-IRAP + DND Innovation Hubs</div>
+      <div class="card-tags"><span class="tag purple">Drone</span><span class="tag">Aerospace</span><span class="tag">Manufacturing</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CATEGORY 5: SEO & CONTENT -->
+<div class="category" id="seo">
+  <div class="cat-header">
+    <div class="cat-icon" style="background:rgba(57,197,207,0.15);">🔎</div>
+    <div><div class="cat-title">SEO & Content Research <span class="cat-count">— 9 agents</span></div></div>
+  </div>
+  <div class="grid">
+
+    <div class="card cyan">
+      <div class="card-top"><span class="card-num">Agent 30</span></div>
+      <div class="card-name">Technical SEO Audit</div>
+      <div class="card-desc">Full technical audit: H1/meta/OG tags, schema markup, canonical issues, sitemap, robots.txt, internal links, page speed estimates. Scores out of 100.</div>
+      <div class="card-cmd">seo_auditor.py → curl --compressed + advertools → score + issues list + timestamped report</div>
+      <div class="card-tags"><span class="tag cyan">SEO Audit</span><span class="tag">Technical</span><span class="tag">Schema</span></div>
+    </div>
+
+    <div class="card cyan">
+      <div class="card-top"><span class="card-num">Agent 31</span></div>
+      <div class="card-name">Keyword Rank Tracker</div>
+      <div class="card-desc">Track keyword positions across Bing. Store in SQLite, visualize trends over time, alert on significant position changes.</div>
+      <div class="card-cmd">rank_tracker.py --add "keyword phrase" && rank_tracker.py --track-all && rank_tracker.py --summary</div>
+      <div class="card-tags"><span class="tag cyan">Rank Tracking</span><span class="tag">Keywords</span><span class="tag">Bing</span></div>
+    </div>
+
+    <div class="card cyan">
+      <div class="card-top"><span class="card-num">Agent 32</span></div>
+      <div class="card-name">Directory Submission Engine</div>
+      <div class="card-desc">Playwright-powered real form submission to 200+ SaaS directories. Smart field discovery, multi-method submit, screenshot verification of success.</div>
+      <div class="card-cmd">directory_submitter_v4.py --batch-size 12 --concurrency 3 --max-batches 6</div>
+      <div class="card-tags"><span class="tag cyan">Directories</span><span class="tag">Playwright</span><span class="tag">Form Fill</span></div>
+    </div>
+
+    <div class="card cyan">
+      <div class="card-top"><span class="card-num">Agent 33</span></div>
+      <div class="card-name">Web 2.0 Content Publisher</div>
+      <div class="card-desc">Auto-publish to Dev.to (API), Telegraph (API), blog platforms. 3-call NVIDIA NIM pattern generates 3000+ word SEO articles. SHA-aware GitHub commit.</div>
+      <div class="card-cmd">mega_blogger.py → NVIDIA NIM 3-call → Dev.to API + Telegraph API + GitHub Pages</div>
+      <div class="card-tags"><span class="tag cyan">Content</span><span class="tag">Dev.to</span><span class="tag">Telegraph</span></div>
+    </div>
+
+    <div class="card cyan">
+      <div class="card-top"><span class="card-num">Agent 34</span></div>
+      <div class="card-name">HARO/Connectively Journalist Pitches</div>
+      <div class="card-desc">Monitor journalist queries, score relevance (1-10), draft humanized pitches, send via SMTP. Never remove --dry-run until pitch quality passes.</div>
+      <div class="card-cmd">haro_monitor.py --fetch --dry-run && haro_monitor.py --send --dry-run && haro_monitor.py --send</div>
+      <div class="card-tags"><span class="tag cyan">HARO</span><span class="tag">PR</span><span class="tag">Journalist Pitches</span></div>
+    </div>
+
+    <div class="card cyan">
+      <div class="card-top"><span class="card-num">Agent 35</span></div>
+      <div class="card-name">Backlink Monitor</div>
+      <div class="card-desc">Track new and lost backlinks via Bing Webmaster Tools and Moz API. Alert on significant backlink losses that may indicate technical issues.</div>
+      <div class="card-cmd">backlink_monitor.py → Bing Webmaster Tools API + Moz API → new/lost backlink report</div>
+      <div class="card-tags"><span class="tag cyan">Backlinks</span><span class="tag">Moz</span><span class="tag">Link Monitoring</span></div>
+    </div>
+
+    <div class="card cyan">
+      <div class="card-top"><span class="card-num">Agent 36</span></div>
+      <div class="card-name">Platform Flood Agent</div>
+      <div class="card-desc">Archive pages via Wayback Machine, post to Stack Overflow API (15 query variants), submit to Hacker News, and index across startup lists.</div>
+      <div class="card-cmd">platform_flood.py → Wayback save + Stack Overflow API + HN + startup directories</div>
+      <div class="card-tags"><span class="tag cyan">Flood</span><span class="tag">Stack Overflow</span><span class="tag">Wayback</span></div>
+    </div>
+
+    <div class="card cyan">
+      <div class="card-top"><span class="card-num">Agent 37</span></div>
+      <div class="card-name">Blog Comment Keyword Stuffer</div>
+      <div class="card-desc">Post contextual dofollow/nofollow blog comments with keyword density variation. Targets industry blogs in email/deliverability/tech space.</div>
+      <div class="card-cmd">comment_engine.py → keyword-stuffed contextual comments → industry blog outreach</div>
+      <div class="card-tags"><span class="tag cyan">Comments</span><span class="tag">Keywords</span><span class="tag">Dofollow</span></div>
+    </div>
+
+    <div class="card cyan">
+      <div class="card-top"><span class="card-num">Agent 38</span></div>
+      <div class="card-name">Awesome List PR Automator</div>
+      <div class="card-desc">Find awesome-* GitHub lists, fork via API, add entry, open PR. Targets: awesome-ai-tools, awesome-sysadmin, awesome-backlinks, etc.</div>
+      <div class="card-cmd">Fork → read README → find insertion point → add entry → create branch → PR</div>
+      <div class="card-tags"><span class="tag cyan">GitHub PR</span><span class="tag">Awesome Lists</span><span class="tag">Automation</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CATEGORY 6: LEAD GENERATION -->
+<div class="category" id="leads">
+  <div class="cat-header">
+    <div class="cat-icon" style="background:rgba(248,81,73,0.15);">🎯</div>
+    <div><div class="cat-title">Lead Generation <span class="cat-count">— 6 agents</span></div></div>
+  </div>
+  <div class="grid">
+
+    <div class="card red">
+      <div class="card-top"><span class="card-num">Agent 39</span></div>
+      <div class="card-name">Write-for-Us Prospect Builder</div>
+      <div class="card-desc">Find guest post / write-for-us pages via DuckDuckGo. Extract contact emails, estimate spam score, qualify by domain authority.</div>
+      <div class="card-cmd">ddgs (DuckDuckGo) → scrape /write-for-us, /guest-post, /contribute pages → extract emails</div>
+      <div class="card-tags"><span class="tag red">Lead Gen</span><span class="tag">Guest Post</span><span class="tag">Outreach</span></div>
+    </div>
+
+    <div class="card red">
+      <div class="card-top"><span class="card-num">Agent 40</span></div>
+      <div class="card-name">Cold Outreach Sequence Engine</div>
+      <div class="card-desc">5-email drip sequence via Gmail SMTP. Tracks sent_log, prevents duplicates, respects timing, and personalizes per industry pain points.</div>
+      <div class="card-cmd">cold_outreach.py → 5-email drip → Gmail SMTP → outreach_sent_log.json (NEVER auto-send)</div>
+      <div class="card-tags"><span class="tag red">Cold Email</span><span class="tag">Drip</span><span class="tag">SMTP</span></div>
+    </div>
+
+    <div class="card red">
+      <div class="card-top"><span class="card-num">Agent 41</span></div>
+      <div class="card-name">LinkedIn Company Intelligence</div>
+      <div class="card-desc">Research LinkedIn company pages for employee count, industry, products, recent posts, and contact info. Map decision-maker org charts.</div>
+      <div class="card-cmd">Browser: LinkedIn Company Page → scrape size, industry, recent posts, key personnel</div>
+      <div class="card-tags"><span class="tag red">LinkedIn</span><span class="tag">Company Research</span><span class="tag">Org Chart</span></div>
+    </div>
+
+    <div class="card red">
+      <div class="card-top"><span class="card-num">Agent 42</span></div>
+      <div class="card-name">Multi-Platform Business Contact Extractor</div>
+      <div class="card-desc">Extract business contacts across YellowPages, Bing Maps, and local directories. Normalize name, phone, email, address into structured CSV.</div>
+      <div class="card-cmd">curl + Playwright → YellowPages/Bing → normalize to CSV → dedupe → phone/email verification</div>
+      <div class="card-tags"><span class="tag red">Contact Extraction</span><span class="tag">CSV</span><span class="tag">Dedupe</span></div>
+    </div>
+
+    <div class="card red">
+      <div class="card-top"><span class="card-num">Agent 43</span></div>
+      <div class="card-name">Job Board Scraping Agent</div>
+      <div class="card-desc">Scrape SimplyHired and RemoteOK for job postings. Filter by keyword, location, salary range. Extract company, title, salary, apply URL.</div>
+      <div class="card-cmd">SimplyHired + RemoteOK → curl/playwright → job title, company, salary, apply_url → SQLite</div>
+      <div class="card-tags"><span class="tag red">Jobs</span><span class="tag">Job Boards</span><span class="tag">Scraping</span></div>
+    </div>
+
+    <div class="card red">
+      <div class="card-top"><span class="card-num">Agent 44</span></div>
+      <div class="card-name">BC Corporate Registry Lookup</div>
+      <div class="card-desc">Look up BC corporate registry for business ownership, incorporation date, registered address, and director names. Manual browser required.</div>
+      <div class="card-cmd">bcregistry.gov.bc.ca → browser search → business name → extract registry number + directors</div>
+      <div class="card-tags"><span class="tag red">BC Registry</span><span class="tag">Corporate</span><span class="tag">Ownership</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CATEGORY 7: SPECIALIZED RESEARCH -->
+<div class="category" id="specialized">
+  <div class="cat-header">
+    <div class="cat-icon" style="background:rgba(210,153,34,0.15);">⚙️</div>
+    <div><div class="cat-title">Specialized Research <span class="cat-count">— 6 agents</span></div></div>
+  </div>
+  <div class="grid">
+
+    <div class="card orange">
+      <div class="card-top"><span class="card-num">Agent 45</span></div>
+      <div class="card-name">LLM Wiki Knowledge Base Builder</div>
+      <div class="card-desc">Build compounding knowledge bases as interlinked markdown files. Layer 1: raw sources. Layer 2: entity/concept/comparison pages. Layer 3: schema conventions.</div>
+      <div class="card-cmd">WIKI_PATH/ → raw/ + entities/ + concepts/ + comparisons/ + queries/ + SCHEMA.md + index.md + log.md</div>
+      <div class="card-tags"><span class="tag orange">Wiki</span><span class="tag">Knowledge Base</span><span class="tag">Karpathy</span></div>
+    </div>
+
+    <div class="card orange">
+      <div class="card-top"><span class="card-num">Agent 46</span></div>
+      <div class="card-name">Blog & RSS Feed Monitor</div>
+      <div class="card-desc">Track blogs and RSS/Atom feeds. Detect new articles, alert on keywords, manage read/unread state, import from OPML (Feedly, Inoreader export).</div>
+      <div class="card-cmd">blogwatcher-cli add "Name" URL --feed-url FEED_URL && blogwatcher-cli scan && blogwatcher-cli articles</div>
+      <div class="card-tags"><span class="tag orange">RSS</span><span class="tag">Blog Monitor</span><span class="tag">Feed Reader</span></div>
+    </div>
+
+    <div class="card orange">
+      <div class="card-top"><span class="card-num">Agent 47</span></div>
+      <div class="card-name">Event Discovery Agent</div>
+      <div class="card-desc">Discover tech events in Vancouver/BC via BC Technology listings and Eventbrite. Extract event names, dates, locations, registration URLs, and prices.</div>
+      <div class="card-cmd">BC Tech: event.cfm?id=ID pattern | Eventbrite: urllib gzip/brotli → re.findall(event_urls) → per-event fields</div>
+      <div class="card-tags"><span class="tag orange">Events</span><span class="tag">Vancouver</span><span class="tag">Eventbrite</span></div>
+    </div>
+
+    <div class="card orange">
+      <div class="card-top"><span class="card-num">Agent 48</span></div>
+      <div class="card-name">Multi-Agent Research Swarm</div>
+      <div class="card-desc">Spawn 8 parallel research agents for large-scale data collection. Coordinate via SQLite DB, aggregate results, and prevent duplicate work via fcntl locking.</div>
+      <div class="card-cmd">delegate_task(tasks=[...8 agents...]) → SQLite aggregation → fcntl.flock → deduplicated results</div>
+      <div class="card-tags"><span class="tag orange">Swarm</span><span class="tag">Parallel</span><span class="tag">8 Agents</span></div>
+    </div>
+
+    <div class="card orange">
+      <div class="card-top"><span class="card-num">Agent 49</span></div>
+      <div class="card-name">PDF & Document Intelligence</div>
+      <div class="card-desc">Extract text from PDFs, scan documents, and parse embedded URL lists. Handle Adobe Document Cloud SDK patterns and multi-page PDF navigation.</div>
+      <div class="card-cmd">marker-pdf or pymupdf → PDF URL discovery → filter for js-rendered sites → re-extract via curl</div>
+      <div class="card-tags"><span class="tag orange">PDF</span><span class="tag">OCR</span><span class="tag">Document</span></div>
+    </div>
+
+    <div class="card orange">
+      <div class="card-top"><span class="card-num">Agent 50</span></div>
+      <div class="card-name">AI Agent Platform Research</div>
+      <div class="card-desc">Research pre-built AI agents (OpenClaw, IronClaw, Botpress, Mastra, n8n+AI, GPT Researcher). Compare features, pricing, deployment options, and WhatsApp/Telegram integrations.</div>
+      <div class="card-cmd">GitHub API → repo stars/forks/activity | web_extract → feature comparison | pricing page → structured matrix</div>
+      <div class="card-tags"><span class="tag orange">AI Agents</span><span class="tag">Comparison</span><span class="tag">Platform Research</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SKILL REFERENCE -->
+<div class="capabilities" style="margin-top:40px;">
+  <h2>Core Skills Installed</h2>
+  <div class="cap-grid">
+    <div class="cap-item">
+      <h3>web-research</h3>
+      <p>Web scraping, GitHub API, JS-rendered sites (Playwright), email discovery, government portals, Canadian business data, event intelligence.</p>
+    </div>
+    <div class="cap-item">
+      <h3>arxiv</h3>
+      <p>arXiv REST API, Semantic Scholar, BibTeX generation, paper recommendations, author tracking, citation graphs.</p>
+    </div>
+    <div class="cap-item">
+      <h3>blogwatcher</h3>
+      <p>RSS/Atom feed monitoring, OPML import, read/unread state, automatic feed discovery, HTML scraping fallback.</p>
+    </div>
+    <div class="cap-item">
+      <h3>llm-wiki</h3>
+      <p>Karpathy LLM Wiki pattern: raw/ + entities/ + concepts/ + comparisons/ + queries/, SCHEMA.md, Obsidian integration.</p>
+    </div>
+    <div class="cap-item">
+      <h3>polymarket</h3>
+      <p>Gamma API (discovery), CLOB API (orderbook), Data API (trades). Event probabilities, volume, price history.</p>
+    </div>
+    <div class="cap-item">
+      <h3>grant-bid-researcher</h3>
+      <p>Canada + USA federal/provincial/state grants. NRC-IRAP, ISED, grants.gov, SBIR/STTR, government tenders.</p>
+    </div>
+    <div class="cap-item">
+      <h3>seo-automation</h3>
+      <p>Full SEO engine: audit, rank tracking, backlinks, HARO pitches, directory submissions (Playwright), Web 2.0 publishing, cold outreach.</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="footer">
+  <p>Research Hub — 50 AI Research Agents | Built with Hermes Agent</p>
+  <p style="margin-top:8px;">Skills: web-research · arxiv · blogwatcher · llm-wiki · polymarket · grant-bid-researcher · seo-automation</p>
+</div>
+
+</body>
+</html>
